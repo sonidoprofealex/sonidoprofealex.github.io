@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sonido El Profe Alex - Peticiones</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .logo-header {
+            text-align: center;
+            padding-top: 15px;       /* Espacio entre el borde superior del cuadro negro y el logo */
+            margin-bottom: 10px;     /* Espacio entre el logo y el título "PIDE TU CANCIÓN" */
+        }
+        
+        .logo-header img {
+            max-width: 85%;          /* Tamaño ideal para que respete los bordes internos */
+            height: auto;
+            display: block;
+            margin: 0 auto;          /* Centra la imagen horizontalmente */
+        }
+
+        .form-title {
+            margin-top: 0;           /* Remueve márgenes innecesarios para cuidar la simetría */
+            margin-bottom: 25px;
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <div class="main-container">
+        
+        <div class="form-panel">
+            
+            <div class="logo-header">
+                <img src="sonido_profealex_logo.png" alt="Logo Sonido El Profe Alex">
+            </div>
+
+            <h2 class="form-title">PIDE TU CANCIÓN</h2>
+            
+            <form id="requestForm">
+                <div class="form-group">
+                    <label for="nombre">SU NOMBRE</label>
+                    <input type="text" id="nombre" name="nombre" placeholder="Ej. Juan Pérez" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="cancion">CANCIÓN SOLICITADA</label>
+                    <input type="text" id="cancion" name="cancion" placeholder="Ej. Cumbia Cienaguera" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="autor">INTÉRPRETE/AUTOR</label>
+                    <input type="text" id="autor" name="autor" placeholder="Ej. La Sonora Dinamita" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="mensaje">MENSAJE/SALUDO (OPCIONAL)</label>
+                    <textarea id="mensaje" name="mensaje" rows="4" placeholder="Ej. Un saludo para toda la banda..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit">ENVIAR PETICIÓN</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
