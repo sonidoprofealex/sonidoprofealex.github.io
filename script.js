@@ -97,3 +97,158 @@ formulario.addEventListener('submit', async function(event) {
         }
     }
 });
+
+
+// 🎵 3. AUTOCOMPLETADO CON LA API PÚBLICA DE iTUNES
+const inputCancion = document.getElementById('cancion');
+const inputAutor = document.getElementById('autor');
+const listaSugerencias = document.getElementById('sugerenciasCancion');
+const wrapperCancion = document.querySelector('.autocomplete-wrapper');
+
+if (inputCancion && inputAutor && listaSugerencias) {
+    let temporizadorBusqueda = null;
+    let controladorFetch = null;
+
+    function cerrarSugerencias() {
+        listaSugerencias.innerHTML = '';
+        listaSugerencias.hidden = true;
+    }
+
+    function cancelarPeticionPendiente() {
+        clearTimeout(temporizadorBusqueda);
+        if (controladorFetch) {
+            controladorFetch.abort();
+            controladorFetch = null;
+        }
+    }
+
+    function mostrarEstadoSugerencias(texto) {
+        listaSugerencias.innerHTML = '';
+        const estado = document.createElement('div');
+        estado.className = 'sugerencia-estado';
+        estado.textContent = texto;
+        listaSugerencias.appendChild(estado);
+        listaSugerencias.hidden = false;
+    }
+
+    async function buscarCancionesItunes(consulta) {
+        if (controladorFetch) {
+            controladorFetch.abort();
+        }
+        controladorFetch = new AbortController();
+        mostrarEstadoSugerencias('Buscando canciones...');
+
+        try {
+            const url = `https://itunes.apple.com/search?term=${encodeURIComponent(consulta)}&media=music&entity=song&country=MX&limit=10`;
+            const respuesta = await fetch(url, { signal: controladorFetch.signal });
+            if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+
+            const datos = await respuesta.json();
+
+            // Si el evento se cerró o el usuario ya cambió el texto, ignoramos la respuesta vieja
+            if (!document.body.contains(listaSugerencias) || inputCancion.value.trim() !== consulta) {
+                return;
+            }
+
+            const vistos = new Set();
+            const unicas = [];
+            for (const item of (datos.results || [])) {
+                if (!item.trackName || !item.artistName) continue;
+                const clave = `${item.trackName.toLowerCase()}|${item.artistName.toLowerCase()}`;
+                if (vistos.has(clave)) continue;
+                vistos.add(clave);
+                unicas.push(item);
+                if (unicas.length === 6) break;
+            }
+
+            if (unicas.length === 0) {
+                mostrarEstadoSugerencias('Sin coincidencias. Puedes escribirla a mano.');
+                return;
+            }
+
+            listaSugerencias.innerHTML = '';
+            unicas.forEach(item => {
+                const boton = document.createElement('button');
+                boton.type = 'button';
+                boton.className = 'sugerencia-item';
+                boton.setAttribute('role', 'option');
+
+                if (item.artworkUrl60) {
+                    const portada = document.createElement('img');
+                    portada.className = 'sugerencia-portada';
+                    portada.src = item.artworkUrl60;
+                    portada.alt = '';
+                    portada.loading = 'lazy';
+                    boton.appendChild(portada);
+                }
+
+                const textoContenedor = document.createElement('div');
+                textoContenedor.className = 'sugerencia-texto';
+
+                const titulo = document.createElement('span');
+                titulo.className = 'sugerencia-titulo';
+                titulo.textContent = item.trackName;
+
+                const artista = document.createElement('span');
+                artista.className = 'sugerencia-artista';
+                artista.textContent = item.artistName;
+
+                textoContenedor.appendChild(titulo);
+                textoContenedor.appendChild(artista);
+                boton.appendChild(textoContenedor);
+
+                boton.addEventListener('click', () => {
+                    inputCancion.value = item.trackName;
+                    inputAutor.value = item.artistName;
+                    cerrarSugerencias();
+                });
+
+                listaSugerencias.appendChild(boton);
+            });
+
+            listaSugerencias.hidden = false;
+        } catch (error) {
+            if (error.name === 'AbortError') return;
+            console.error('Error al buscar en iTunes:', error);
+            if (document.body.contains(listaSugerencias)) {
+                mostrarEstadoSugerencias('No se pudieron cargar sugerencias. Escríbela a mano.');
+            }
+        }
+    }
+
+    inputCancion.addEventListener('input', () => {
+        cancelarPeticionPendiente();
+        const texto = inputCancion.value.trim();
+
+        if (texto.length < 3) {
+            cerrarSugerencias();
+            return;
+        }
+
+        temporizadorBusqueda = setTimeout(() => {
+            buscarCancionesItunes(texto);
+        }, 350);
+    });
+
+    inputCancion.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            cerrarSugerencias();
+        }
+    });
+
+    document.addEventListener('click', (event) => {
+        if (wrapperCancion && !wrapperCancion.contains(event.target)) {
+            cerrarSugerencias();
+        }
+    });
+
+    formulario.addEventListener('submit', () => {
+        cancelarPeticionPendiente();
+        cerrarSugerencias();
+    });
+
+    formulario.addEventListener('reset', () => {
+        cancelarPeticionPendiente();
+        cerrarSugerencias();
+    });
+}

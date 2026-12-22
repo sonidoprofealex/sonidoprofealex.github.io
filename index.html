@@ -6,28 +6,7 @@
     <title>Sonido El Profe Alex - Peticiones</title>
     <link rel="stylesheet" href="style.css">
 
-    <style>
-        .logo-header {
-            text-align: center;
-            padding-top: 15px;       /* Espacio entre el borde superior del cuadro negro y el logo */
-            margin-bottom: 10px;     /* Espacio entre el logo y el título "PIDE TU CANCIÓN" */
-        }
-        
-        .logo-header img {
-            max-width: 85%;          /* Tamaño ideal para que respete los bordes internos */
-            height: auto;
-            display: block;
-            margin: 0 auto;          /* Centra la imagen horizontalmente */
-        }
-
-        .form-title {
-            margin-top: 0;           /* Remueve márgenes innecesarios para cuidar la simetría */
-            margin-bottom: 25px;
-        }
-    </style>
-
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
     <script src="script.js" defer></script>
 </head>
 <body>
@@ -49,12 +28,15 @@
 
                 <div class="form-group">
                     <label for="cancion">CANCIÓN SOLICITADA</label>
-                    <input type="text" id="cancion" name="cancion" placeholder="Ej. Cumbia Cienaguera" required>
+                    <div class="autocomplete-wrapper">
+                        <input type="text" id="cancion" name="cancion" placeholder="Ej. Cumbia Cienaguera" autocomplete="off" required>
+                        <div id="sugerenciasCancion" class="sugerencias-lista" role="listbox" hidden></div>
+                    </div>
                 </div>
 
                 <div class="form-group">
                     <label for="autor">INTÉRPRETE/AUTOR</label>
-                    <input type="text" id="autor" name="autor" placeholder="Ej. La Sonora Dinamita" required>
+                    <input type="text" id="autor" name="autor" placeholder="Ej. La Sonora Dinamita" autocomplete="off" required>
                 </div>
 
                 <div class="form-group">

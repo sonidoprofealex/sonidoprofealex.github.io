@@ -11,7 +11,36 @@ const pantallaLogin = document.getElementById('pantallaLogin');
 const pantallaPanel = document.getElementById('pantallaPanel');
 const inputPin = document.getElementById('inputPin');
 const btnEntrar = document.getElementById('btnEntrar');
+const btnTogglePin = document.getElementById('btnTogglePin');
+const iconoOjo = document.getElementById('iconoOjo');
 const contenedor = document.getElementById('contenedorPeticiones');
+
+const ICONO_OJO_ABIERTO = `
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+    <circle cx="12" cy="12" r="3"></circle>
+`;
+
+const ICONO_OJO_CERRADO = `
+    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+    <line x1="1" y1="1" x2="23" y2="23"></line>
+`;
+
+function cambiarVisibilidadPin(mostrar) {
+    inputPin.type = mostrar ? 'text' : 'password';
+    if (!btnTogglePin || !iconoOjo) return;
+    iconoOjo.innerHTML = mostrar ? ICONO_OJO_CERRADO : ICONO_OJO_ABIERTO;
+    const etiqueta = mostrar ? 'Ocultar PIN' : 'Mostrar PIN';
+    btnTogglePin.setAttribute('aria-label', etiqueta);
+    btnTogglePin.setAttribute('title', etiqueta);
+    btnTogglePin.setAttribute('aria-pressed', String(mostrar));
+}
+
+if (btnTogglePin) {
+    btnTogglePin.addEventListener('click', () => {
+        const mostrar = inputPin.type === 'password';
+        cambiarVisibilidadPin(mostrar);
+    });
+}
 
 async function inicializarPanel() {
     if (!miPin) {
@@ -24,6 +53,7 @@ async function inicializarPanel() {
         await cargarPeticiones();
         await checarEstadoBoton();
         
+        cambiarVisibilidadPin(false);
         pantallaLogin.style.display = 'none';
         pantallaPanel.style.display = 'block';
     } catch (err) {
@@ -42,6 +72,7 @@ function marcarSalida() {
     sessionStorage.removeItem('dj_pin');
     miPin = '';
     inputPin.value = '';
+    cambiarVisibilidadPin(false);
     pantallaLogin.style.display = 'block';
     pantallaPanel.style.display = 'none';
 }
