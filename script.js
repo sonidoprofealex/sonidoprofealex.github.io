@@ -139,16 +139,18 @@ if (inputCancion && inputAutor && listaSugerencias) {
         mostrarEstadoSugerencias('Buscando canciones...');
 
         try {
-            const url = `https://itunes.apple.com/search?term=${encodeURIComponent(consulta)}&media=music&entity=song&country=MX&limit=10`;
+            const url = `https://itunes.apple.com/search?term=${encodeURIComponent(consulta)}&media=music&entity=song&country=MX&limit=50`;
             const respuesta = await fetch(url, { signal: controladorFetch.signal });
             if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
 
             const datos = await respuesta.json();
 
-            // Si el evento se cerró o el usuario ya cambió el texto, ignoramos la respuesta vieja
             if (!document.body.contains(listaSugerencias) || inputCancion.value.trim() !== consulta) {
                 return;
             }
+
+            const q = consulta.toLowerCase().trim();
+            const ruido = ['en vivo', 'live', 'karaoke', 'tributo', 'tribute', 'cover', 'instrumental', 'pista'];
 
             const vistos = new Set();
             const unicas = [];
@@ -158,16 +160,35 @@ if (inputCancion && inputAutor && listaSugerencias) {
                 if (vistos.has(clave)) continue;
                 vistos.add(clave);
                 unicas.push(item);
-                if (unicas.length === 6) break;
             }
 
-            if (unicas.length === 0) {
+            // Prioriza coincidencia exacta y empuja abajo versiones en vivo/karaoke
+            // si el usuario no escribió esas palabras
+            const puntaje = (item) => {
+                const titulo = item.trackName.toLowerCase().trim();
+                const artista = item.artistName.toLowerCase().trim();
+                let puntos = 0;
+
+                if (titulo === q) puntos += 40;
+                else if (titulo.startsWith(q)) puntos += 20;
+                else if (`${titulo} ${artista}`.includes(q)) puntos += 10;
+
+                if (ruido.some(palabra => titulo.includes(palabra) && !q.includes(palabra))) {
+                    puntos -= 25;
+                }
+                return puntos;
+            };
+
+            unicas.sort((a, b) => puntaje(b) - puntaje(a));
+            const top = unicas.slice(0, 10);
+
+            if (top.length === 0) {
                 mostrarEstadoSugerencias('Sin coincidencias. Puedes escribirla a mano.');
                 return;
             }
 
             listaSugerencias.innerHTML = '';
-            unicas.forEach(item => {
+            top.forEach(item => {
                 const boton = document.createElement('button');
                 boton.type = 'button';
                 boton.className = 'sugerencia-item';
